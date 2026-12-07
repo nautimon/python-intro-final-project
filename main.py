@@ -1,6 +1,6 @@
 import requests
 
-API_URL = "https://your-api-url-here.com"  # Replace with your chosen API endpoint
+API_URL = "https://openlibrary.org/search.json?author=tolkien&limit=3"  # Replace with your chosen API endpoint
 
 
 def fetch_data():
@@ -26,6 +26,7 @@ def display_results(results):
 
 def main():
     data = fetch_data()
+    
     if not data:
         return
 
