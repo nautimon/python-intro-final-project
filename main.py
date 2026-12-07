@@ -16,8 +16,17 @@ def fetch_data():
 
 def process_data(data):
     """Extract and transform the fields you need. Returns a list of dictionaries."""
-    pass
+    cleaned = []
 
+    for doc in data["docs"]:
+
+        cleaned.append({
+            "title": doc.get("title"),
+            "author": doc.get("author_name"),
+            "year": doc.get("first_publish_year"),
+            "editions": doc.get("edition_count"),
+        })
+    return cleaned
 
 def display_results(results):
     """Print results to the terminal in a readable format."""
