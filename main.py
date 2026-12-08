@@ -41,7 +41,7 @@ def main():
     author = input("Enter and author's name: ").strip()
 
     if not author:
-        print("Please enter ad author's name.")
+        print("Please enter an author's name.")
         return
     
     data = fetch_data(author)
