@@ -1,4 +1,5 @@
 import requests
+from datetime import date
 
 API_URL = "https://openlibrary.org/search.json"  # Replace with your chosen API endpoint
 
@@ -15,17 +16,101 @@ def fetch_data(author):
 
 
 def process_data(data):
-    """Extract and transform the fields you need. Returns a list of dictionaries."""
+    """Extract the selected fields from the API response."""
     cleaned = []
 
     for doc in data["docs"]:
+        if not isinstance(doc, dict):
+            print("Skipped an unusable API record.")
+            continue
 
         cleaned.append({
             "title": doc.get("title"),
             "author": doc.get("author_name"),
             "year": doc.get("first_publish_year"),
-            "editions": doc.get("edition_count"),
+            "editions": doc.get("edition_count")
         })
+
+    return cleaned
+
+def clean_integer(value):
+    """Convert valid whole numbers to integers."""
+    if isinstance(value, bool):
+        return None
+
+    try:
+        number = int(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+    if isinstance(value, float) and value != number:
+        return None
+
+    return number
+
+def clean_data(records):
+    """Clean and normalize book information."""
+    cleaned = []
+
+    for record in records:
+        title = record.get("title")
+
+        if isinstance(title, str) and title.strip():
+            title = title.strip()
+        else:
+            title = "Not available"
+
+        if title.lower() == "n/a":
+            title = "Not available"
+
+        author = record.get("author")
+
+        if isinstance(author, list):
+            names = []
+
+            for name in author:
+                if isinstance(name, str) and name.strip():
+                    if name.strip().lower() != "n/a":
+                        names.append(name.strip())
+
+            author = ", ".join(names)
+
+        elif isinstance(author, str):
+            author = author.strip()
+        else:
+            author = ""
+
+        if not author or author.lower() == "n/a":
+            author = "Not available"
+
+        year = clean_integer(record.get("year"))
+
+        if year is not None:
+            if year <= 0 or year > date.today().year:
+                year = None
+
+        editions = clean_integer(record.get("editions"))
+
+        if editions is not None:
+            if editions < 0:
+                editions = None
+
+        if (
+            title == "Not available"
+            and author == "Not available"
+            and year is None
+            and editions is None
+        ):
+            print("Skipped a record with no usable information.")
+            continue
+
+        cleaned.append({
+            "title": title,
+            "author": author,
+            "year": year,
+            "editions": editions
+        })
+
     return cleaned
 
 def display_results(results):
@@ -50,6 +135,7 @@ def main():
         return
 
     records = process_data(data)
+    records = clean_data(records)
 
     if not records:
         print("No books found.")
