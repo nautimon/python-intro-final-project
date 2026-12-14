@@ -1,4 +1,5 @@
 import requests
+import csv
 from datetime import date
 
 API_URL = "https://openlibrary.org/search.json"  # Replace with your chosen API endpoint
@@ -122,6 +123,18 @@ def display_results(results):
         print(f"Editions: {result["editions"]}")
         print()
 
+def export_to_csv(records, filename):
+    """Export cleaned book records to a CSV file."""
+
+    fieldnames = ["title", "author", "year", "editions"]
+
+    with open(filename, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(records)
+
+    print(f"Results exported to {filename}")
+
 def main():
     author = input("Enter and author's name: ").strip()
 
@@ -142,6 +155,7 @@ def main():
         return
     
     display_results(records)
+    export_to_csv(records, "books.csv")
 
 
 if __name__ == "__main__":
